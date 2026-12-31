@@ -17,7 +17,7 @@ extern "C" {
 static const CLSID CLSID_Kanti = {0x6b0e5c0b, 0x6c0c, 0x4f0e, {0x9c, 0x53, 0x4b, 0x41, 0x4e, 0x54, 0x49, 0x01}};
 static const wchar_t CLSID_TEXT[] = L"{6B0E5C0B-6C0C-4F0E-9C53-4B414E544901}";
 static const wchar_t TOKEN[] = L"SOFTWARE\\Microsoft\\Speech\\Voices\\Tokens\\KantiTiny";
-static const size_t CHUNK = 300;  // Longer text is made in pieces of whole sentences, so it starts at once.
+static const size_t CHUNK = 60;  // Longer text is made sentence by sentence, so it starts at once and stops at once.
 
 static HMODULE g_module;
 static long g_objects;
@@ -222,6 +222,11 @@ public:
                             size_t good = 0;
                             for (size_t i = start + 1; i < end && (i < start + CHUNK || !good); i++) {
                                 bool stop = iswspace(text[i]) && wcschr(L".!?:;\n", text[i - 1]);
+                                if (stop && text[i - 1] == L'.') {  // Not after "Dr." or "p."
+                                    size_t w = i - 1;
+                                    while (w > start && iswalpha(text[w - 1])) w--;
+                                    if (i - 1 - w < 4 && iswupper(text[w])) stop = false;
+                                }
                                 if (stop || (i > start + CHUNK * 2 && iswspace(text[i]))) good = i;
                             }
                             if (good) end = good;
