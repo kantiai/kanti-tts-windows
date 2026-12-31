@@ -113,23 +113,27 @@ class Voice : public ISpTTSEngine, public ISpObjectWithToken {
             }
         }
         if (volume < 1.0) for (auto &x : pcm) x = (int16_t)(x * volume);
+        size_t done = 0;
         ULONGLONG want = 0;
         out.site->GetEventInterest(&want);
         if (plain && !pcm.empty()) {
             // The voice gives no word times. A word starts where its share of the letters starts.
             if (want & SPFEI(SPEI_SENTENCE_BOUNDARY)) event(out, SPEI_SENTENCE_BOUNDARY, SPET_LPARAM_IS_UNDEFINED, out.bytes, text.size(), source);
+            // Each word goes out when the sound has come to it: .NET programs take the time from the sound so far.
             if (want & SPFEI(SPEI_WORD_BOUNDARY)) {
                 for (size_t i = 0; i < text.size();) {
                     if (iswspace(text[i])) { i++; continue; }
                     size_t j = i;
                     while (j < text.size() && !iswspace(text[j])) j++;
-                    ULONGLONG at = (ULONGLONG)((double)pcm.size() * i / text.size()) * 2;
-                    event(out, SPEI_WORD_BOUNDARY, SPET_LPARAM_IS_UNDEFINED, out.bytes + at, j - i, source + i);
+                    size_t at = (size_t)((double)pcm.size() * i / text.size());
+                    if (!write(out, pcm.data() + done, at - done)) return;
+                    done = at;
+                    event(out, SPEI_WORD_BOUNDARY, SPET_LPARAM_IS_UNDEFINED, out.bytes, j - i, source + i);
                     i = j;
                 }
             }
         }
-        write(out, pcm.data(), pcm.size());
+        write(out, pcm.data() + done, pcm.size() - done);
     }
 
 public:
