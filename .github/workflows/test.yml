@@ -1,0 +1,32 @@
+name: Test on Windows
+on: { push: { paths-ignore: ["*.md", "*.png"] }, workflow_dispatch: }
+jobs:
+  windows:
+    strategy: { matrix: { os: [windows-2025, windows-2022] }, fail-fast: false }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - shell: pwsh
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress | Select-Object -Last 3 }
+          .\build.ps1
+      - name: Install it the way a person does
+        shell: pwsh
+        run: |
+          Start-Process (Resolve-Path build\KantiTinyVoice-1.0.1-setup.exe) '/VERYSILENT','/SUPPRESSMSGBOXES','/LOG=install.txt' -Wait
+          Get-Content install.txt | Select-Object -Last 8
+          reg query "HKLM\SOFTWARE\Microsoft\Speech\Voices\Tokens\KantiTiny" /s
+      - name: 64-bit programs
+        shell: cmd
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File test\voice.ps1
+      - name: 32-bit programs
+        shell: cmd
+        run: C:\Windows\SysWOW64\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File test\voice.ps1
+      - name: Remove it again
+        shell: pwsh
+        run: |
+          Start-Process "$env:ProgramFiles\Kanti Tiny voice\unins000.exe" '/VERYSILENT' -Wait; Start-Sleep 3
+          if (Test-Path "HKLM:\SOFTWARE\Microsoft\Speech\Voices\Tokens\KantiTiny") { throw 'the voice is still listed' }
+          if (Test-Path "$env:ProgramFiles\Kanti Tiny voice\x64") { throw 'files are left' }
+      - uses: actions/upload-artifact@v4
+        with: { name: "setup-${{ matrix.os }}", path: build/*.exe }
