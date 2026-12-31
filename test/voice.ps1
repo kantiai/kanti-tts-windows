@@ -49,10 +49,11 @@ Add-Type -AssemblyName System.Speech
 $net = New-Object System.Speech.Synthesis.SpeechSynthesizer
 $net.SelectVoice('Kanti Tiny')
 $net.SetOutputToNull()
-$words = New-Object System.Collections.ArrayList
-Register-ObjectEvent $net SpeakProgress -Action { [void]$Event.MessageData.Add($EventArgs) } -MessageData $words | Out-Null
+Register-ObjectEvent $net SpeakProgress -SourceIdentifier word
 $net.Speak('The kettle has finished. Your tea is ready.')
-Start-Sleep -Milliseconds 300
+Start-Sleep -Milliseconds 500
+# A console program gets these events on several threads, so sort them by their place in the sound.
+$words = @(Get-Event -SourceIdentifier word | ForEach-Object { $_.SourceEventArgs } | Sort-Object AudioPosition)
 $text = ($words | ForEach-Object Text) -join '|'
 "$bits bit: words $text"
 if ($text -ne 'The|kettle|has|finished.|Your|tea|is|ready.') { throw 'the word events are wrong' }
