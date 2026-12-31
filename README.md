@@ -2,6 +2,8 @@
 
 One more voice in every Windows program that can read aloud. Small, English, and it speaks offline.
 
+![One line of PowerShell, and the sentence Windows says](preview.png)
+
 **[Hear it](https://kantiai.com/?utm_source=windows-voice&utm_medium=listing)**: type a sentence and listen in your browser.
 
 ## Quick start
