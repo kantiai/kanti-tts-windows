@@ -30,3 +30,16 @@ jobs:
           if (Test-Path "$env:ProgramFiles\Kanti Tiny voice\x64") { throw 'files are left' }
       - uses: actions/upload-artifact@v4
         with: { name: "setup-${{ matrix.os }}", path: build/*.exe }
+  release: # The files that the tests above have just used.
+    if: github.ref_type == 'tag'
+    needs: [windows]
+    runs-on: ubuntu-24.04
+    permissions: { contents: write }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: a }
+      - run: |
+          mkdir files; cp a/setup-windows-2025/*.exe files/
+          ls -l files
+          gh release create $GITHUB_REF_NAME files/* --repo $GITHUB_REPOSITORY --title "Kanti Tiny voice for Windows 1.0.1" --notes "Run the setup. Every program that reads aloud with a Windows voice can then use Kanti Tiny. Hear the voice: https://kantiai.com/?utm_source=github&utm_medium=listing"
+        env: { GH_TOKEN: "${{ github.token }}" }
