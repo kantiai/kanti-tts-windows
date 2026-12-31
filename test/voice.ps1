@@ -55,7 +55,7 @@ Start-Sleep -Milliseconds 500
 # A console program gets these events on several threads, so sort them by their place in the sound.
 $words = @(Get-Event -SourceIdentifier word | ForEach-Object { $_.SourceEventArgs } | Sort-Object AudioPosition)
 $text = ($words | ForEach-Object Text) -join '|'
-"$bits bit: words $text"
+"$bits bit: words $text, at $(($words | ForEach-Object { '{0}/{1}' -f $_.CharacterPosition, [int]$_.AudioPosition.TotalMilliseconds }) -join ' ')"
 if ($text -ne 'The|kettle|has|finished.|Your|tea|is|ready.') { throw 'the word events are wrong' }
 for ($i = 1; $i -lt $words.Count; $i++) { if ($words[$i].AudioPosition -le $words[$i - 1].AudioPosition) { throw 'the word times go backwards' } }
 $long = ($lines -join ' ') * 4
