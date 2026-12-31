@@ -2,6 +2,7 @@
 #include <windows.h>
 #include <sapi.h>
 #include <sapiddk.h>
+#include <sperror.h>
 #include <math.h>
 #include <new>
 #include <string>
