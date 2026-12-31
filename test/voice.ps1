@@ -48,7 +48,7 @@ foreach ($c in 33..126) {
 Add-Type -AssemblyName System.Speech
 $net = New-Object System.Speech.Synthesis.SpeechSynthesizer
 $net.SelectVoice('Kanti Tiny')
-$net.SetOutputToNull()
+$net.SetOutputToWaveStream((New-Object System.IO.MemoryStream)) # the null output keeps no time
 Register-ObjectEvent $net SpeakProgress -SourceIdentifier word
 $net.Speak('The kettle has finished. Your tea is ready.')
 Start-Sleep -Milliseconds 500
