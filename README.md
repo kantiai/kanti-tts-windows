@@ -8,7 +8,7 @@ One more voice in every Windows program that can read aloud. Small, English, and
 
 ## Quick start
 
-1. Download `KantiTinyVoice-1.0.1-setup.exe` from the [latest release](https://github.com/kantiai/kanti-tts-windows/releases/latest) and run it. Windows may warn you, because the file is not signed yet. Choose **More info**, then **Run anyway**.
+1. Download `KantiTinyVoice-1.0.2-setup.exe` from the [latest release](https://github.com/kantiai/kanti-tts-windows/releases/latest) and run it. Windows may warn you, because the file is not signed yet. Choose **More info**, then **Run anyway**.
 2. Pick **Kanti Tiny** in your program's voice list.
 
 It works in programs that use the classic Windows voices (SAPI 5): NVDA, Balabolka, e-book readers, language tools, PowerShell, .NET and many games. The voice runs on your computer. There is no account and no network request.

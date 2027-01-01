@@ -2,7 +2,7 @@
 [Setup]
 AppId={{6B0E5C0B-6C0C-4F0E-9C53-4B414E544901}
 AppName=Kanti Tiny voice
-AppVersion=1.0.1
+AppVersion=1.0.2
 AppPublisher=Kanti AI
 AppPublisherURL=https://kantiai.com/?utm_source=windows-voice&utm_medium=listing
 AppSupportURL=https://github.com/kantiai/kanti-tts-windows/issues
@@ -11,7 +11,7 @@ DisableDirPage=yes
 DisableProgramGroupPage=yes
 LicenseFile=..\LICENSE
 OutputDir=..\build
-OutputBaseFilename=KantiTinyVoice-1.0.1-setup
+OutputBaseFilename=KantiTinyVoice-1.0.2-setup
 PrivilegesRequired=admin
 MinVersion=10.0
 ArchitecturesInstallIn64BitMode=x64compatible

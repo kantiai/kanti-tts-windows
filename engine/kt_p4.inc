@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0
- * The three chip-specific loops of kt.c for the vector unit of the ESP32-P4 (PIE), for -DKT_PIE_P4. The same results as the C versions in kt.c.
+ * The three chip-specific loops of kt.c for the vector unit of the ESP32-P4 and the ESP32-S31 (PIE), for -DKT_PIE_P4. The same results as the C versions in kt.c.
  *
  *   - The unit does not stop at an address that is no multiple of 16, it reads the block below. All buffers of kt.c are aligned.
  *   - Vector loads and stores take their address from x8-x15 and x24-x31 only, so the operands are tied to a0-a5.
@@ -37,10 +37,14 @@ static void planes(const uint8_t *b_in, int8_t *o_in, int n_in)
         "1:\n"
         "esp.vld.128.ip q0, a0, 32\n"
         "esp.vld.128.ip q2, a0, -16\n"
-        "esp.vsl.32 q5, q2\n"               /* row 0: high bit 0 */
+        /* Avoid esp.vsl.32 on ESP32-S31 v0.0 (xespv2p2) and mask with q6 (=3) first so vadd.u8 (saturating) stays in 0..12. */
+        "esp.andq q5, q2, q6\n"             /* row 0: isolate bits 0-1 (0..3) */
+        "esp.vadd.u8 q5, q5, q5\n"          /* 0..6 */
+        "esp.vadd.u8 q5, q5, q5\n"          /* 0..12: bit 2 = high bit 0 */
         KP_ROW
         "esp.movx.w.sar a4\n"
-        "esp.vsl.32 q5, q2\n"               /* row 1: high bit 1 */
+        "esp.andq q5, q2, q6\n"             /* row 1: isolate bits 0-1 (0..3) */
+        "esp.vadd.u8 q5, q5, q5\n"          /* 0..6: bit 2 = high bit 1 */
         "esp.vsr.u32 q4, q2\n"              /* q4: the odd rows from here on */
         "esp.movx.w.sar a5\n"
         "esp.vsr.u32 q0, q0\n"

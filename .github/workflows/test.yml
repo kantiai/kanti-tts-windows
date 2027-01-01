@@ -13,7 +13,7 @@ jobs:
       - name: Install it the way a person does
         shell: pwsh
         run: |
-          Start-Process (Resolve-Path build\KantiTinyVoice-1.0.1-setup.exe) '/VERYSILENT','/SUPPRESSMSGBOXES','/LOG=install.txt' -Wait
+          Start-Process (Resolve-Path build\KantiTinyVoice-1.0.2-setup.exe) '/VERYSILENT','/SUPPRESSMSGBOXES','/LOG=install.txt' -Wait
           Get-Content install.txt | Select-Object -Last 8
           reg query "HKLM\SOFTWARE\Microsoft\Speech\Voices\Tokens\KantiTiny" /s
       - name: 64-bit programs
@@ -41,5 +41,5 @@ jobs:
       - run: |
           mkdir files; cp a/setup-windows-2025/*.exe files/
           ls -l files
-          gh release create $GITHUB_REF_NAME files/* --repo $GITHUB_REPOSITORY --title "Kanti Tiny voice for Windows 1.0.1" --notes "Run the setup. Every program that reads aloud with a Windows voice can then use Kanti Tiny. Hear the voice: https://kantiai.com/?utm_source=github&utm_medium=listing"
+          gh release create $GITHUB_REF_NAME files/* --repo $GITHUB_REPOSITORY --title "Kanti Tiny voice for Windows 1.0.2" --notes "Dates, times, prices, units and web addresses are read better. Run the setup. Every program that reads aloud with a Windows voice can then use Kanti Tiny. Hear the voice: https://kantiai.com/?utm_source=github&utm_medium=listing"
         env: { GH_TOKEN: "${{ github.token }}" }
